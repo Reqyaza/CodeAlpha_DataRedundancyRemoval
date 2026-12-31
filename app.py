@@ -40,6 +40,39 @@ def clean(data):
     return name, email, phone
 
 
+PAGE = """<!doctype html>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Duplicate checker</title>
+<style>body{font-family:Verdana;max-width:420px;margin:24px auto;padding:0 16px}
+input,button{width:100%;padding:10px;margin:6px 0;box-sizing:border-box}</style>
+<h2>Duplicate Data Checker</h2>
+<p>Use made-up details only.</p>
+<form id="f">
+<input name="name" placeholder="Name" required>
+<input name="email" placeholder="Email" required>
+<input name="phone" placeholder="10 digit phone" required>
+<button>Add record</button>
+</form>
+<h3 id="out"></h3>
+<a href="/records">See saved records</a>
+<script>
+f.onsubmit = async (e) => {
+  e.preventDefault();
+  out.textContent = "Checking...";
+  const res = await fetch("/add", {method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify(Object.fromEntries(new FormData(f)))});
+  const data = await res.json();
+  out.textContent = data.status + ": " + data.message;
+};
+</script>"""
+
+
+@app.get("/")
+def home():
+    return PAGE
+
+
 @app.post("/add")
 def add():
     name, email, phone = clean(request.get_json(silent=True) or {})
